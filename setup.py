@@ -1,5 +1,6 @@
 """Check the synthesizer and optionally install the standalone skill."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -21,7 +22,17 @@ def register(agent, user):
         def contents(folder):
             return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*")
                     if p.is_file() and "__pycache__" not in p.parts}
-        if contents(dest) != contents(SKILL):
+        installed = contents(dest)
+        signature = hashlib.sha256()
+        for name, data in sorted(installed.items(), key=lambda item: item[0].as_posix()):
+            signature.update(name.as_posix().encode() + b"\\0" + hashlib.sha256(data.replace(b"\r\n", b"\n")).digest())
+        if signature.hexdigest() == "ff689e2550bbb25318695fa0193c7b9f6ac4296a63056667ef03111111d4fa87" and not any(
+            item.is_symlink() for item in [dest, *dest.rglob("*")]
+        ):
+            shutil.copytree(SKILL, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            print("Updated stock v1.0.0 at", dest)
+            return
+        if installed != contents(SKILL):
             raise SystemExit(f"Existing skill differs at {dest}. No files replaced.")
         print("Already installed at", dest)
         return
@@ -40,6 +51,7 @@ def main():
         raise SystemExit("Install Node.js 18 or later")
     print("Node.js ready. MP3 encoder:", os.environ.get("FFMPEG") or shutil.which("ffmpeg") or "optional")
     if args.test:
+        subprocess.run([node, str(SKILL / "scripts/verify.cjs")], check=True)
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             subprocess.run([node, str(SKILL / "scripts/chip.cjs"), "render",

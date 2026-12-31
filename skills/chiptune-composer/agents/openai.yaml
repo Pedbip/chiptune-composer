@@ -1,4 +1,4 @@
 interface:
   display_name: "Chiptune Composer"
-  short_description: "Compose 8-bit music and explore 500 retro sounds"
-  default_prompt: "Use $chiptune-composer to write an original 8-bit cue with a triangle bass and soft arpeggios."
+  short_description: "Make chiptunes and combine nine Composer libraries"
+  default_prompt: "Use $chiptune-composer to create an original 8-bit arrangement with named chords and an installed Stylophone synth."

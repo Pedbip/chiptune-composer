@@ -14,7 +14,7 @@ for(const b of bank)try{
   const s=(data[0][i]+data[1][i])*.5*Math.min(1,(pcm.length-i)/1500);
   pcm[i]=Math.round(s*32767);pow+=s*s;
  }
- if(!Number.isFinite(pow)||pow<.01)throw Error('Silêncio ou cancelamento de fase');
+ if(!Number.isFinite(pow)||pow<.01)throw Error('Silence or phase cancellation');
  if(dir&&exportWav){
   const folder=path.join(dir,b.engine);
   fs.mkdirSync(folder,{recursive:true});
@@ -26,4 +26,3 @@ for(const b of bank)try{
 if(dir)fs.writeFileSync(path.join(dir,'bank.json'),JSON.stringify(bank.map(({patch,...b})=>b)));
 console.log(bank.length-bad,'/',bank.length,'OK');
 if(bad)process.exitCode=1;
-

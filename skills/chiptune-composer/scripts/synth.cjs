@@ -1,5 +1,6 @@
 'use strict';
 const {bank,engines}=require('./bank.cjs');
+const {chord,expand}=require('./harmony.cjs');
 const zlib=require('node:zlib');
 const R=44100, TAU=Math.PI*2, clip=(v,min,max)=>Math.min(max,Math.max(min,v));
 const stereo=n=>[new Float32Array(n),new Float32Array(n)];
@@ -8,36 +9,42 @@ function check(test,msg){if(!test)throw Error(msg)}
 function pitch(n){
  if(Number.isInteger(n))return n;
  const m=/^([A-Ga-g])([#b]?)(-?\d)$/.exec(n);
- check(m,'Nota inválida: '+n);
+ check(m,'Invalid note: '+n);
  return 12*(1+Number(m[3]))+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[m[1].toUpperCase()]+({'':0,'#':1,b:-1})[m[2]];
 }
 function parse(score){
  const {bpm,bars,beats=4,tracks}=score;
  check(Number.isFinite(bpm)&&bpm>=30&&bpm<=300,'bpm: 30–300');
  check(Number.isInteger(bars)&&bars>0&&bars<=128&&Number.isInteger(beats)&&beats>=3&&beats<=16,'bars: 1–128, beats: 3–16');
- check(Array.isArray(tracks)&&tracks.length,'Sem pistas');
+ check(Array.isArray(tracks)&&tracks.length,'Missing tracks');
  const endBeat=score.endBeat??bars*beats;
- check(endBeat>0&&endBeat<=bars*beats,'endBeat inválido');
+ check(endBeat>0&&endBeat<=bars*beats,'Invalid endBeat');
  const dur=endBeat*60/bpm, tail=score.tail??0;
- check(dur<=360&&tail>=0&&tail<=10,'Máximo 360 s + 10 s de cauda');
+ check(dur<=360&&tail>=0&&tail<=10,'Maximum 360 seconds plus a 10 second tail');
  const frames=Math.round((dur+tail)*R);
+ if(score.harmony!==undefined)check(Array.isArray(score.harmony)&&score.harmony.length===bars,'Use one symbol or null per bar');
  const parts=tracks.map((tr,i)=>{
   const item=bank.find(b=>b.id===tr.id);
-  check(item,'ID desconhecido: '+tr.id);
+  check(item,'Unknown ID: '+tr.id);
   const patch={...item.patch,...require('./contour.cjs').applyProfile(score.profile,item),...tr.patch};
   const native=!!engines[item.engine], fx=['sfxr','zz'].includes(item.engine);
-  if(native&&!Number.isInteger(bpm))throw Error('Os motores bb e jb requerem bpm inteiro');
-  const notes=(tr.notes||[]).map(([at,len,n='C4',v=1,bend=0])=>{
-   const keys=[n].flat().map(pitch);
-   check([at,len,v,bend].every(Number.isFinite)&&v>0&&v<=1&&len>=1/24-1e-6&&at>=0&&at+len<=endBeat+1e-6,'Tempo ou intensidade inválida em '+tr.id+' @ '+at);
+  if(native&&!Number.isInteger(bpm))throw Error('bb and jb require integer BPM');
+  const pitched=!item.drum&&!fx&&!patch.kit&&patch.wave!=='noise'&&!['m8:short','m8:long','m8:random4','chip:nes-kick'].includes(item.id);
+  if(tr.follow!==undefined)check(pitched,'Choose a pitched voice for harmony');
+  const notes=(expand(tr,score)||[]).map(([at,len,n='C4',v=1,bend=0])=>{
+   const named=n!==null&&typeof n==='object'&&!Array.isArray(n);
+   check(!named||pitched,'Named chords need a pitched voice');
+   const keys=named?chord(n).keys:[n].flat().map(pitch);
+   check(keys.length<=(native?4:8),'Split the chord across tracks or use follow arp');
+   check([at,len,v,bend].every(Number.isFinite)&&v>0&&v<=1&&len>=1/24-1e-6&&at>=0&&at+len<=endBeat+1e-6,'Invalid time or velocity for '+tr.id+' @ '+at);
    const [lo,hi]=item.drum?[0,11]:native?[12,12+engines[item.engine].Config.maxPitch]:item.engine==='m8'?[24,96]:[0,127];
-   check(keys.length&&keys.length<=4&&keys.every(k=>k>=lo&&k<=hi),'Altura fora de '+lo+'–'+hi+' em '+tr.id);
+   check(keys.length&&keys.every(k=>k>=lo&&k<=hi),'Pitch outside '+lo+'–'+hi+' in '+tr.id);
    return {at,len,keys,v,bend};
   }).sort((a,b)=>a.at-b.at);
-  check(notes.length,'Pista vazia: '+tr.id);
-  if(native)for(let j=1;j<notes.length;j++) check(notes[j].at+1e-6>=notes[j-1].at+notes[j-1].len,'Use um acorde ou separe vozes em '+tr.id);
+  check(notes.length,'Empty track: '+tr.id);
+  if(native)for(let j=1;j<notes.length;j++) check(notes[j].at+1e-6>=notes[j-1].at+notes[j-1].len,'Use a chord or split overlapping voices on '+tr.id);
   const {gain=.7,pan=0}=tr;
-  check(gain>=0&&gain<=3&&Math.abs(pan)<=1,'gain 0–3 / pan −1 a 1');
+  check(gain>=0&&gain<=3&&Math.abs(pan)<=1,'gain 0–3 / pan −1 to 1');
   return {item,patch,notes,gain,pan,fx,native,seed:tr.seed??((score.seed??91)+i*121),name:tr.name||item.name};
  });
  return {frames,endBeat,bars,bpm,beats,tail,parts,seconds:60/bpm};
@@ -120,7 +127,7 @@ function voice(sum,offset,len,n,v,bend,p){
    noise+=Math.min(1,p.noiseRatio?f*p.noiseRatio/R:p.noiseHz*rate/R);
    if(noise>=1){noise--;const tap=lfsr===5?2:1;state=(state>>1)|(((state^(state>>tap))&1)<<(lfsr-1))}
    a=state&1?1:-1;
-  }else throw Error('Onda desconhecida: '+wave);
+  }else throw Error('Unknown wave: '+wave);
   if(bits){const q=2**bits-1;a=Math.round((a+1)*.5*q)*2/q-1}
   if(p.ring)a*=Math.sin(TAU*phi*p.ring);
   last+=alpha*(a-last); sum[offset+j]+=v*gain*last; phi+=f/R;
@@ -147,7 +154,7 @@ function render(part,ctx){
 function peak(data){
  let max=0;
  for(const channel of data)for(const a of channel)max=Math.max(max,Math.abs(a));
- check(Number.isFinite(max),'Áudio inválido');
+ check(Number.isFinite(max),'Invalid audio');
  return max;
 }
 function balance(data,part){
@@ -155,7 +162,7 @@ function balance(data,part){
   let x=0,y=0;
   for(let i=0;i<a.length;i++){const s=a[i];y=s-x+.9979*y;x=s;a[i]=y}
  }
- const m=peak(data); check(m>1e-7,'Silêncio em '+part.item.id);
+ const m=peak(data); check(m>1e-7,'Silence in '+part.item.id);
  data.forEach((ch,j)=>{
   const divisor=part.patch.wave==='analytic'&&part.patch.fixedLevel?1:m;
   const scale=part.gain*Math.sqrt(1+(j?1:-1)*part.pan)/divisor;

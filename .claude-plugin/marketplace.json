@@ -7,7 +7,7 @@
     {
       "name": "chiptune-composer",
       "source": "./",
-      "description": "Compose original 8-bit music with 500 sounds and render WAV, MIDI and MP3 locally."
+      "description": "Compose 8-bit scores with 500 sounds, named chords and nine Composer libraries."
     }
   ],
   "metadata": {

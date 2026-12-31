@@ -1,7 +1,7 @@
 {
   "name": "chiptune-composer",
-  "version": "1.0.0",
-  "description": "Compose original 8-bit music with 500 sounds and render WAV, MIDI and MP3 locally.",
+  "version": "1.1.0",
+  "description": "Compose 8-bit scores with 500 sounds, named chords and nine Composer libraries.",
   "author": {
     "name": "Pedbip"
   },

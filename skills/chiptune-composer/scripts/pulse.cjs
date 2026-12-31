@@ -3,23 +3,23 @@
 const {curve,validateCurve}=require('./contour.cjs');
 const R=44100, tau=2*Math.PI, size=4096;
 const profiles={
- 'glass':['Quadrada de vidro',80,{harmonics:[1,0,0.207,0,0.135,0,0.127,0,0.097,0,0.076,0,0.066,0,0.058,0,0.05,0,0.044,0,0.039,0,0.037,0,0.032,0,0.031,0,0.027,0,0.022,0,0.021,0,0.019],attack:.002,release:.018,detune:0.32}],
- 'glass-soft':['Quadrada velada',80,{harmonics:[1,0,0.35,0,0.173,0,0.115,0,0.08,0,0.07],attack:.002,release:.018,detune:0.32,cutoff:2240,slope:10}],
- 'octave':['Oitava de pulso',80,{harmonics:[1,0,.26,0,.16,0,.112,0,.073,0,.055,0,.04,0,.032],attack:.003,release:.026,phase:0.05}],
- 'pedal':['Pedal · pulso duplo',80,{harmonics:[1,0.73,0.213,0,0.103,0.199,0.105,0,0.078,0.154,0.073,0,0.07,0.123,0.05,0,0.049,0.09,0.042,0,0.041,0.065,0.037,0,0.033,0.051,0.027,0,0.03,0.047],attack:.007,release:.09}],
- 'pedal-soft':['Pedal velado',80,{harmonics:[0.37,1,0.32,0,0.181,0.34,0.134,0,0.073,0.12,0.035,0,0.027],attack:.007,release:.09,cutoff:2130,slope:9}],
- 'reed':['Palheta curta',71,{harmonics:[1,0,.27,0,.14,0,.125,0,.078,0,.062,0,.05,0,.04,0,.035,0,.03,0,.03,0,.025],attack:.004,release:.07,detune:-0.6}],
- 'chop':['Contratempo',81,{harmonics:[.02,.055,.52,.97,.44,0,.08,.11,.28,.16,.07,0,.1,.13,.08],attack:.005,decay:.33,sustain:.63,release:.06,detune:1.8,bite:38,drift:3.2}],
- 'sub':['Subgrave · pulso',38,{harmonics:[.29,1,.32,0,.15,.24,.105,0,.09,.12,.061,0,.055,.103,.048,0,.03,.054],attack:.023,decay:.41,sustain:.72,release:.084,detune:-3.6}],
- 'body':['Baixo · ataque',38,{harmonics:[1,.16,.035,.014,.029,.009,.01],attack:.016,decay:.27,sustain:0.71,release:.05,detune:1.6}],
- 'thump':['Bumbo descendente',116,{kit:'kick',decay:.97,space:0.155,width:0.21}],
- 'backbeat':['Caixa difusa',116,{kit:'snare',decay:0.274,space:0.27}],
- 'hiss':['Chimbal suave',116,{kit:'hat',decay:.095,space:0.19}]
+ 'glass':['Glass square',80,{harmonics:[1,0,0.207,0,0.135,0,0.127,0,0.097,0,0.076,0,0.066,0,0.058,0,0.05,0,0.044,0,0.039,0,0.037,0,0.032,0,0.031,0,0.027,0,0.022,0,0.021,0,0.019],attack:.002,release:.018,detune:0.32}],
+ 'glass-soft':['Muted square',80,{harmonics:[1,0,0.35,0,0.173,0,0.115,0,0.08,0,0.07],attack:.002,release:.018,detune:0.32,cutoff:2240,slope:10}],
+ 'octave':['Pulse octave',80,{harmonics:[1,0,.26,0,.16,0,.112,0,.073,0,.055,0,.04,0,.032],attack:.003,release:.026,phase:0.05}],
+ 'pedal':['Dual pulse pedal',80,{harmonics:[1,0.73,0.213,0,0.103,0.199,0.105,0,0.078,0.154,0.073,0,0.07,0.123,0.05,0,0.049,0.09,0.042,0,0.041,0.065,0.037,0,0.033,0.051,0.027,0,0.03,0.047],attack:.007,release:.09}],
+ 'pedal-soft':['Muted pedal',80,{harmonics:[0.37,1,0.32,0,0.181,0.34,0.134,0,0.073,0.12,0.035,0,0.027],attack:.007,release:.09,cutoff:2130,slope:9}],
+ 'reed':['Short reed',71,{harmonics:[1,0,.27,0,.14,0,.125,0,.078,0,.062,0,.05,0,.04,0,.035,0,.03,0,.03,0,.025],attack:.004,release:.07,detune:-0.6}],
+ 'chop':['Offbeat',81,{harmonics:[.02,.055,.52,.97,.44,0,.08,.11,.28,.16,.07,0,.1,.13,.08],attack:.005,decay:.33,sustain:.63,release:.06,detune:1.8,bite:38,drift:3.2}],
+ 'sub':['Sub bass · pulse',38,{harmonics:[.29,1,.32,0,.15,.24,.105,0,.09,.12,.061,0,.055,.103,.048,0,.03,.054],attack:.023,decay:.41,sustain:.72,release:.084,detune:-3.6}],
+ 'body':['Bass · attack',38,{harmonics:[1,.16,.035,.014,.029,.009,.01],attack:.016,decay:.27,sustain:0.71,release:.05,detune:1.6}],
+ 'thump':['Descending kick',116,{kit:'kick',decay:.97,space:0.155,width:0.21}],
+ 'backbeat':['Diffuse snare',116,{kit:'snare',decay:0.274,space:0.27}],
+ 'hiss':['Soft hat',116,{kit:'hat',decay:.095,space:0.19}]
 };
 function register(add){
  for(const [id,[name,gm,p]] of Object.entries(profiles)){
   const bass=id==='sub'||id==='body';
-  add('chip','Pulso estéreo',name,id,{wave:'analytic',width:bass ? .28 : .31,space:bass ? .15 : .29,drift:bass?2.2:.83,...p},false,gm);
+  add('chip','Stereo pulse',name,id,{wave:'analytic',width:bass ? .28 : .31,space:bass ? .15 : .29,drift:bass?2.2:.83,...p},false,gm);
  }
 }
 function makeWave(f,p){
@@ -82,9 +82,9 @@ function renderAnalytic(part,ctx){
  const p=part.patch, tables=new Map(), a=new Float32Array(ctx.frames);
  const {attack=.004,release=.028,sustain=1,decay=.12,detune=0,width=.3,space=.33}=p;
  for(const c of [p.bands,p.pulseShape,p.register])if(c!==undefined)validateCurve(c);
- if(p.pumpBeats!==undefined&&(!(p.pumpBeats>0)||!(p.duck>=0&&p.duck<=1)))throw Error("Use pumpBeats > 0 e duck de 0 a 1");
- if(!p.kit&&(!Array.isArray(p.harmonics)||!p.harmonics.length||p.harmonics.length>128))throw Error('Informe 1 a 128 harmônicos.');
- if(!(attack>=0&&release>=0&&decay>0&&Math.abs(detune)<=1200&&width>=0&&width<=1&&space>=0&&space<=1))throw Error('Envelope ou estéreo inválido.');
+ if(p.pumpBeats!==undefined&&(!(p.pumpBeats>0)||!(p.duck>=0&&p.duck<=1)))throw Error("Use pumpBeats > 0 and duck from 0 to 1");
+ if(!p.kit&&(!Array.isArray(p.harmonics)||!p.harmonics.length||p.harmonics.length>128))throw Error('Provide 1 to 128 harmonics.');
+ if(!(attack>=0&&release>=0&&decay>0&&Math.abs(detune)<=1200&&width>=0&&width<=1&&space>=0&&space<=1))throw Error('Invalid envelope or stereo settings.');
  for(const {at,len,keys,v,bend} of part.notes)for(const key of keys){
   const pos=Math.round(at*ctx.seconds*R);
   if(p.kit){strike(a,pos,key,v,p);continue}
@@ -115,7 +115,7 @@ function renderAnalytic(part,ctx){
 module.exports={register,renderAnalytic};
 function room(pair,mix,hpf=0){
  if(!mix)return pair;
- if(!(mix>0&&mix<=1))throw Error('room deve estar entre 0 e 1');
+ if(!(mix>0&&mix<=1))throw Error('room must be between 0 and 1');
  // Orthogonal reflection matrix with independent stereo taps, darkening each pass.
  const times=[1877,2543,2837,3511,3793,4297,4951,5711];
  const lines=times.map(n=>new Float32Array(n)), taps=new Float64Array(8);

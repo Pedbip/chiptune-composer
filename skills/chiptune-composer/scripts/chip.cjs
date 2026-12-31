@@ -14,7 +14,7 @@ function wav(pair,gain){
 }
 function processFx(pair,score){
  const {speed=1,reverb=0,delay=0,echo=.25,lowpass=19000,crush=16,hold=1,fade=.012}=score;
- check(speed>=.4&&speed<=2&&reverb>=0&&reverb<=1&&delay>=0&&delay<=.85&&echo>0&&echo<=4&&lowpass>=30&&lowpass<=22000&&Number.isInteger(crush)&&crush>=2&&crush<=16&&Number.isInteger(hold)&&hold>=1&&hold<=100&&fade>=0,'Parâmetro de efeito inválido');
+ check(speed>=.4&&speed<=2&&reverb>=0&&reverb<=1&&delay>=0&&delay<=.85&&echo>0&&echo<=4&&lowpass>=30&&lowpass<=22000&&Number.isInteger(crush)&&crush>=2&&crush<=16&&Number.isInteger(hold)&&hold>=1&&hold<=100&&fade>=0,'Invalid effects setting');
  const out=stereo(Math.round(pair[0].length/speed)),q=2**(crush-1);
  if(score.room)pair=require("./pulse.cjs").room(pair.map(channel=>channel.slice()),score.room,score.roomHP??(score.profile==='contour'?170:0));
  for(let s=0;s<2;s++){
@@ -83,30 +83,37 @@ function midi(ctx,speed){
 }
 function ffmpeg(){return process.env.FFMPEG || 'ffmpeg'}
 function masterGain(db,master,peakMix,peakTrack){
- check(Number.isFinite(db)&&db<=-6&&db>=-60,'targetRms entre -60 e -6 dBFS');
+ check(Number.isFinite(db)&&db<=-6&&db>=-60,'targetRms must be between -60 and -6 dBFS');
  let power=0;
  for(const channel of master)for(const v of channel)power+=v*v;
  return Math.min(.96/Math.max(peakMix,peakTrack),10**(db/20)/Math.sqrt(power/(2*master[0].length)));
 }
 function main(args){
  const [action,arg,out]=args;
+ if(action==='chords'){
+  console.log(JSON.stringify(require('../assets/chords.json'),null,2));return;
+ }
+ if(action==='chord'){
+  console.log(JSON.stringify(require('./harmony.cjs').chord({chord:arg,octave:Number(args[2]??3),inversion:Number(args[3]??0)})));return;
+ }
  if(action==='list'){
   for(const b of bank)if([b.id,b.name,b.group].join(' ').toLowerCase().includes((arg||'').toLowerCase()))
     console.log([b.id,b.group,b.name,b.drum?'drum':''].join('\t'));
   return;
  }
  if(action==='show'){
-  const b=bank.find(b=>b.id===arg);check(b,'ID desconhecido');
+  const b=bank.find(b=>b.id===arg);check(b,'Unknown ID');
   console.log(JSON.stringify(b,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v,2));return;
  }
  if(!['render','hear'].includes(action)||!arg||!out){
-  console.log('node scripts/chip.cjs list [filtro] | show ID | hear ID pasta | render partitura.json pasta [--stems] [--mp3] [--force]');return;
+  console.log('node scripts/chip.cjs list [filter] | show ID | hear ID folder | render score.json folder [--stems] [--mp3] [--force]');return;
  }
  const score=action==='render'?JSON.parse(fs.readFileSync(arg,'utf8').replace(/^\uFEFF/,'')):
   {bars:1,bpm:120,tracks:[{id:arg,notes:[[0,3,bank.find(x=>x.id===arg)?.drum?4:60]]}]};
+ check(!score.players,'Use ensemble.py --session for a multi-player score');
  const ctx=parse(score),mix=stereo(ctx.frames),stems=args.includes('--stems');
  const file=n=>path.join(out,n),force=args.includes('--force');
- if(!force&&fs.existsSync(out)&&fs.readdirSync(out).length)throw Error('Use pasta nova ou --force');
+ if(!force&&fs.existsSync(out)&&fs.readdirSync(out).length)throw Error('Use an empty folder or --force');
  fs.mkdirSync(out,{recursive:true});
  const save=(n,data)=>fs.writeFileSync(file(n),data,{flag:force?'w':'wx'});
  const json=v=>JSON.stringify(v,null,2)+'\n';
@@ -116,7 +123,7 @@ function main(args){
   for(let s=0;s<2;s++)for(let j=0;j<ctx.frames;j++)mix[s][j]+=data[s][j];
   if(stems)max=Math.max(max,peak(processFx(data,score)));
  }
- const master=processFx(mix,score),m=peak(master);check(m>1e-6,'Mix sem áudio');
+ const master=processFx(mix,score),m=peak(master);check(m>1e-6,'Silent mix');
  const gain=(score.targetRms===undefined) ? .89/Math.max(m,max):masterGain(score.targetRms,master,m,max);
  save('mix.wav',wav(master,gain));save('score.json',json(score));
  save('notas.mid',midi(ctx,score.speed||1));
@@ -128,12 +135,11 @@ function main(args){
   const parts=ctx.parts.filter(p=>p.item.engine===k);
   if(parts.length)save((k==='bb'?'beepbox':'jummbox')+'.json',json(boxSong(parts,ctx)));
  }
- console.log(out,ctx.parts.length+' pistas', (master[0].length/R).toFixed(3)+' s', (20*Math.log10(m*gain)).toFixed(2)+' dBFS');
+ console.log(out,ctx.parts.length+' tracks', (master[0].length/R).toFixed(3)+' s', (20*Math.log10(m*gain)).toFixed(2)+' dBFS');
  if(args.includes('--mp3')){
   const r=spawnSync(ffmpeg(),['-v','error',force?'-y':'-n','-i',file('mix.wav'),'-b:a','192k',file('mix.mp3')],{encoding:'utf8'});
-  check(r.status===0,'MP3 não gerado. Confira FFMPEG. '+(r.stderr||r.error));
+  check(r.status===0,'MP3 export failed. Check FFMPEG. '+(r.stderr||r.error));
  }
 }
 module.exports={wav};
 if(require.main===module)try{main(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=1}
-

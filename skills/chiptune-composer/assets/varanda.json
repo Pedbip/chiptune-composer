@@ -12,7 +12,7 @@
   "seed": 31,
   "tracks": [
     {
-      "name": "Janela",
+      "name": "Window",
       "id": "m8:pulse25",
       "gain": 0.45,
       "pan": -0.1,
@@ -243,7 +243,7 @@
       ]
     },
     {
-      "name": "Resposta",
+      "name": "Answer",
       "id": "jb:gameboy-pulse",
       "gain": 0.19,
       "pan": 0.32,
@@ -303,7 +303,7 @@
       ]
     },
     {
-      "name": "Fundação",
+      "name": "Foundation",
       "id": "m8:triangle",
       "gain": 0.8,
       "pan": 0,
@@ -438,7 +438,7 @@
       ]
     },
     {
-      "name": "Gotas",
+      "name": "Drops",
       "id": "chip:gb-wave",
       "gain": 0.32,
       "pan": -0.32,
@@ -812,7 +812,7 @@
       ]
     },
     {
-      "name": "Horizonte",
+      "name": "Horizon",
       "id": "bb:wave-rounded",
       "gain": 0.27,
       "pan": 0.08,
@@ -905,7 +905,7 @@
       ]
     },
     {
-      "name": "Pulso",
+      "name": "Pulse",
       "id": "chip:nes-kick",
       "gain": 0.68,
       "pan": 0,
@@ -974,7 +974,7 @@
       ]
     },
     {
-      "name": "Caixa",
+      "name": "Snare",
       "id": "chip:nes-snare",
       "gain": 0.22,
       "pan": 0.12,
@@ -1008,7 +1008,7 @@
       ]
     },
     {
-      "name": "Areia",
+      "name": "Sand",
       "id": "chip:nes-hat",
       "gain": 0.12,
       "pan": -0.24,
