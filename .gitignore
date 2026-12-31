@@ -1,0 +1,7 @@
+/output/
+/.agents/skills/
+/.claude/skills/
+__pycache__/
+.DS_Store
+*.wav
+*.zip

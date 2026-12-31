@@ -1,0 +1,16 @@
+{
+  "name": "pedbip-chiptune",
+  "owner": {
+    "name": "Pedbip"
+  },
+  "plugins": [
+    {
+      "name": "chiptune-composer",
+      "source": "./",
+      "description": "Compose original 8-bit music with 500 sounds and render WAV, MIDI and MP3 locally."
+    }
+  ],
+  "metadata": {
+    "description": "Install Chiptune Composer for local music and sound design."
+  }
+}

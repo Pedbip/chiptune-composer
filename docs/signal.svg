@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 185" role="img" aria-label="Six engines, 500 sounds, stereo synthesis">
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H16V16" fill="none" stroke="#242648" stroke-width="2"/></pattern></defs>
+<rect width="1000" height="185" rx="14" fill="#11122b"/><rect width="1000" height="185" rx="14" fill="url(#grid)"/>
+<g fill="none" stroke-width="7" stroke-linejoin="round">
+<path stroke="#71f1cf" d="M38 99H68V43H120V99H172V43H224V99H276V43H298"/>
+<path stroke="#ffbc73" d="M366 92L406 40L459 104L513 40L567 104L621 40L638 61"/>
+<path stroke="#c4a2ff" d="M700 76H713V58H725V90H735V42H751V80H765V66H780V104H800V38H814V80H838V49H861V94H885V62H899V85H929V71H963"/></g>
+<g font-family="monospace" font-size="18" font-weight="bold" fill="#fff" letter-spacing="2" text-anchor="middle"><text x="168" y="149">SIX ENGINES</text><text x="500" y="149">500 SOUNDS</text><text x="831" y="149">STEREO SYNTHESIS</text></g></svg>

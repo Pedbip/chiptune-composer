@@ -1,0 +1,10 @@
+{
+  "name": "chiptune-composer",
+  "version": "1.0.0",
+  "description": "Compose original 8-bit music with 500 sounds and render WAV, MIDI and MP3 locally.",
+  "author": {
+    "name": "Pedbip"
+  },
+  "homepage": "https://github.com/Pedbip/chiptune-composer",
+  "repository": "https://github.com/Pedbip/chiptune-composer"
+}

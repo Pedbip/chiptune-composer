@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listening guide · Chiptune Composer</title>
+<style>
+body{background:#11122b;color:#f6f4ff;font:17px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:900px}
+header{color:#71f1cf;font:600 14px monospace;letter-spacing:.14em}h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.1;margin:.5em 0}
+img,audio{width:100%}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:2em}
+a{color:#71f1cf;text-underline-offset:.22em}h2{margin-bottom:.3em}p{color:#cfcfe4}small{color:#ffbc73}footer{margin:2em 0;border-top:1px solid #404263;padding-top:1.5em}
+</style>
+<header>CHIPTUNE COMPOSER / 01</header><h1>Listening guide</h1>
+<img src="signal.svg" alt="Six engines, 500 sounds, stereo synthesis">
+<main>
+<section><h2>Orbit</h2><small>120 BPM · 16.8 s · Contour</small>
+<p>Follow the high reply on the right. Listen to how the bass rises after the kick while the soft pedal holds the chord.</p>
+<audio controls preload="metadata" src="../previews/orbit.mp3"></audio>
+<a href="../skills/chiptune-composer/assets/orbit.json">Score</a> · <a href="../previews/orbit.mid">MIDI</a></section>
+<section><h2>Varanda</h2><small>92 BPM × 0.88 · 26 s · Mixed engines</small>
+<p>Listen for the narrow lead above the triangle bass. In the final two seconds the delay and reverb fade together.</p>
+<audio controls preload="metadata" src="../previews/varanda.mp3"></audio>
+<a href="../skills/chiptune-composer/assets/varanda.json">Score</a> · <a href="../previews/varanda.mid">MIDI</a></section>
+</main><footer><a href="../skills/chiptune-composer/assets/Catalogo.html">Explore all 500 sounds →</a></footer>
+<script>for(const player of document.querySelectorAll('audio'))player.onplay=()=>{for(const other of document.querySelectorAll('audio'))if(other!==player)other.pause()}</script>
+</html>
